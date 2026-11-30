@@ -232,3 +232,24 @@ export const activitiesFields: FieldDef[] = [
     blank: () => ({ date: "", title: "", type: "", location: "" }),
   },
 ];
+
+/* ------------------------------ site photos ---------------------------- */
+
+export const sitePhotosFields: FieldDef[] = [
+  { kind: "image", key: "heroImage", label: "Hero photo (top of the home page)" },
+  {
+    kind: "text",
+    key: "heroAlt",
+    label: "Hero photo description",
+    placeholder: "Players huddled on the YTU court before a game",
+    hint: "Describe the photo for people using screen readers.",
+  },
+  { kind: "image", key: "homeCourtImage", label: "Home court photo (The club section)" },
+  {
+    kind: "text",
+    key: "homeCourtAlt",
+    label: "Home court photo description",
+    placeholder: "The outdoor court near the canteen at sunset",
+    hint: "Describe the photo for people using screen readers.",
+  },
+];

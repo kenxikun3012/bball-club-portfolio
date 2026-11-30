@@ -38,6 +38,11 @@ function GalleryCard({ item, index }: { item: GalleryItem; index: number }) {
         showLabel={false}
         src={item.image}
         alt={item.image ? item.title : ""}
+        sizes={
+          item.featured
+            ? "(min-width: 768px) 66vw, (min-width: 640px) 100vw, 100vw"
+            : "(min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
+        }
         className="absolute inset-0 h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]"
       />
       <div

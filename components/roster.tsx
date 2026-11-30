@@ -1,3 +1,4 @@
+import { Photo } from "@/components/photo";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
 import { RosterBoard } from "@/components/roster-board";
@@ -47,7 +48,18 @@ export function Roster({
             <dl className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
               {staff.map((member) => (
                 <div key={member.name} className="border-t border-secondary/40 pt-4">
-                  <dt className="type-h4">{member.name}</dt>
+                  {/* A <dl> group may only hold <dt>/<dd>, so the photo lives inside the <dt>. */}
+                  <dt>
+                    {member.image ? (
+                      <Photo
+                        src={member.image}
+                        alt={`Portrait of ${member.name}`}
+                        sizes="(min-width: 1024px) 20vw, (min-width: 640px) 45vw, 90vw"
+                        className="mb-4 aspect-[4/5] w-full rounded-sm border border-ink/10"
+                      />
+                    ) : null}
+                    <span className="block type-h4">{member.name}</span>
+                  </dt>
                   <dd className="mt-2 type-label text-secondary-ink">{member.role}</dd>
                   <dd className="mt-2 type-small text-ink-soft">{member.detail}</dd>
                 </div>

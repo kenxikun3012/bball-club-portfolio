@@ -14,6 +14,7 @@ export function FeaturedCard({ player }: { player: RosterPlayer }) {
           showLabel={false}
           tone={player.role === "Captain" ? "flame" : "light"}
           variant={player.number % 3}
+          sizes="(min-width: 1024px) 23vw, (min-width: 640px) 46vw, 78vw"
           className="aspect-[4/5] w-full transition-transform duration-700 ease-out group-hover:scale-[1.02]"
         />
         <span

@@ -8,6 +8,7 @@ import type {
   HallOfFame,
   RosterGroup,
   SiteContent,
+  SitePhotos,
   StaffMember,
   Stat,
   UpcomingEvent,
@@ -25,7 +26,13 @@ import type {
  * public site never renders empty.
  */
 
-export type ContentId = "club" | "members" | "hallOfFame" | "achievements" | "activities";
+export type ContentId =
+  | "club"
+  | "members"
+  | "hallOfFame"
+  | "achievements"
+  | "activities"
+  | "sitePhotos";
 
 /** Documents exposed by the Phase 2 admin editor. */
 export const EDITABLE_CONTENT_IDS = [
@@ -33,6 +40,7 @@ export const EDITABLE_CONTENT_IDS = [
   "hallOfFame",
   "achievements",
   "activities",
+  "sitePhotos",
 ] as const;
 
 export type EditableContentId = (typeof EDITABLE_CONTENT_IDS)[number];
@@ -93,6 +101,8 @@ async function loadFallback<T>(file: string): Promise<T> {
       return (await import("@/content/achievements.json")).default as T;
     case "activities":
       return (await import("@/content/activities.json")).default as T;
+    case "sitePhotos":
+      return (await import("@/content/site-photos.json")).default as T;
     default:
       throw new Error(`Unknown content file: ${file}`);
   }
@@ -162,6 +172,10 @@ export async function getActivities(): Promise<ActivitiesData> {
   return getContentData<ActivitiesData>("activities");
 }
 
+export async function getSitePhotos(): Promise<SitePhotos> {
+  return getContentData<SitePhotos>("sitePhotos");
+}
+
 /**
  * Read a document together with its revision for the admin editor.
  * Missing documents fall back to the JSON seed at revision 0 so the first
@@ -189,16 +203,18 @@ export async function getContentSnapshot<T = Record<string, unknown>>(
 }
 
 export async function getSiteContent(): Promise<SiteContent> {
-  const [club, members, hallOfFame, achievements, activities] = await Promise.all([
+  const [club, members, hallOfFame, achievements, activities, sitePhotos] = await Promise.all([
     getClub(),
     getMembers(),
     getHallOfFame(),
     getAchievements(),
     getActivities(),
+    getSitePhotos(),
   ]);
 
   return {
     club,
+    sitePhotos,
     rosters: members.rosters,
     staff: members.staff,
     hallOfFame,

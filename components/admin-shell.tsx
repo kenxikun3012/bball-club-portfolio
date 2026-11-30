@@ -11,6 +11,7 @@ const NAV = [
   { href: "/admin/hall-of-fame", label: "Hall of Fame" },
   { href: "/admin/achievements", label: "Achievements" },
   { href: "/admin/activities", label: "Activities" },
+  { href: "/admin/site-photos", label: "Site photos" },
   { href: "/admin/applications", label: "Applications" },
   { href: "/admin/users", label: "Users", ownerOnly: true },
   { href: "/admin/audit", label: "Audit log", ownerOnly: true },

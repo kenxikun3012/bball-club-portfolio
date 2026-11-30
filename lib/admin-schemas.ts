@@ -208,11 +208,23 @@ export const activitiesSchema = z
   })
   .strict();
 
+/* ------------------------------ site photos ---------------------------- */
+
+export const sitePhotosSchema = z
+  .object({
+    heroImage: imageUrl,
+    heroAlt: optional(160),
+    homeCourtImage: imageUrl,
+    homeCourtAlt: optional(160),
+  })
+  .strict();
+
 export const contentSchemas: Record<EditableContentId, z.ZodTypeAny> = {
   members: membersSchema,
   hallOfFame: hallOfFameSchema,
   achievements: achievementsSchema,
   activities: activitiesSchema,
+  sitePhotos: sitePhotosSchema,
 };
 
 export interface FieldIssue {

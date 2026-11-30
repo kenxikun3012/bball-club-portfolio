@@ -21,6 +21,7 @@ export function PlayerRow({
         <Photo
           src={player.image}
           alt={`Portrait of ${name}`}
+          sizes="64px"
           className="h-16 w-16 shrink-0 rounded-sm border border-ink/10"
         />
       ) : null}

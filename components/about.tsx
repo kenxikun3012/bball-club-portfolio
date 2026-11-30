@@ -1,9 +1,9 @@
 import { Photo } from "@/components/photo";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
-import { batchNumber, type Club } from "@/lib/content";
+import { batchNumber, type Club, type SitePhotos } from "@/lib/content";
 
-export function About({ club }: { club: Club }) {
+export function About({ club, photos }: { club: Club; photos: SitePhotos }) {
   const { about } = club;
 
   return (
@@ -65,7 +65,9 @@ export function About({ club }: { club: Club }) {
                   variant={1}
                   showLabel={false}
                   label={club.homeCourt}
-                  alt="Placeholder photo of the club's home court"
+                  src={photos.homeCourtImage}
+                  alt={photos.homeCourtAlt || `The club's home court, ${club.homeCourt}`}
+                  sizes="(min-width: 768px) 40vw, 100vw"
                   className="aspect-[5/4] w-full rounded-sm border border-ink/10"
                 />
                 <figcaption className="mt-4 type-label text-muted">
