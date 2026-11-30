@@ -131,7 +131,7 @@ export function Photo({
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
         decoding="async"
-        className={cn("h-full w-full bg-cream-200 object-cover", className)}
+        className={cn("block bg-cream-200 object-cover", className)}
       />
     );
   }
