@@ -17,12 +17,14 @@ export function FeaturedCard({ player }: { player: RosterPlayer }) {
           sizes="(min-width: 1024px) 23vw, (min-width: 640px) 46vw, 78vw"
           className="aspect-[4/5] w-full transition-transform duration-700 ease-out group-hover:scale-[1.02]"
         />
-        <span
-          aria-hidden="true"
-          className="absolute right-4 top-2 type-h3 text-ink/40 tabular-nums"
-        >
-          {player.number}
-        </span>
+        {player.image ? null : (
+          <span
+            aria-hidden="true"
+            className="absolute right-4 top-2 type-h3 text-ink/40 tabular-nums"
+          >
+            {player.number}
+          </span>
+        )}
       </div>
       <h3 className="mt-4 type-h4">{name}</h3>
       {nickname ? (
@@ -30,7 +32,7 @@ export function FeaturedCard({ player }: { player: RosterPlayer }) {
       ) : null}
       <p className="mt-2 type-label text-secondary-ink">{player.role}</p>
       <p className="mt-2 type-small text-muted">
-        {player.position} · {player.year}
+        <span className="text-ink">#{player.number}</span> · {player.position} · {player.year}
       </p>
     </article>
   );

@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { cn } from "@/lib/cn";
 import { FeaturedCarousel } from "@/components/featured-carousel";
 import { ChevronDown } from "@/components/icons";
-import { PlayerRow } from "@/components/player-row";
+import { PlayerCard, PlayerRow } from "@/components/player-row";
 import { type RosterGroup, type RosterPlayer } from "@/lib/content";
 
 const FILTERS = [
@@ -42,8 +42,9 @@ const FILTERS = [
 
 type FilterId = (typeof FILTERS)[number]["id"];
 
-/** Rows shown before "Show all" on the default view — about one screen. */
-const PREVIEW_COUNT = 6;
+/** Players shown before "Show all" on the default view — about one screen. */
+const PREVIEW_ROWS = 6;
+const PREVIEW_CARDS = 8;
 
 function filterPlayers(
   players: RosterPlayer[],
@@ -111,8 +112,12 @@ export function RosterBoard({
   const filtered = filterPlayers(roster.players, filterId, currentSeason);
   // Only the default view is long enough to need collapsing; a chosen filter
   // is an explicit request to see its results.
-  const collapsible = filterId === "all" && filtered.length > PREVIEW_COUNT + 2;
-  const visible = collapsible && !expanded ? filtered.slice(0, PREVIEW_COUNT) : filtered;
+  // As soon as anyone in the list has a photo, show photo cards with the caption
+  // underneath; otherwise keep the compact number-led rows.
+  const withPhotos = filtered.some((player) => Boolean(player.image));
+  const previewCount = withPhotos ? PREVIEW_CARDS : PREVIEW_ROWS;
+  const collapsible = filterId === "all" && filtered.length > previewCount + 2;
+  const visible = collapsible && !expanded ? filtered.slice(0, previewCount) : filtered;
 
   const chooseRoster = (id: string) => {
     setActiveId(id);
@@ -193,13 +198,26 @@ export function RosterBoard({
         </div>
 
         {filtered.length > 0 ? (
-          <ul id={listId} className="grid gap-x-8 border-b border-ink/10 sm:grid-cols-2">
-            {visible.map((player) => (
-              <li key={`${roster.id}-${player.number}-${player.name}`}>
-                <PlayerRow player={player} highlight={highlightFor(player, filterId)} />
-              </li>
-            ))}
-          </ul>
+          withPhotos ? (
+            <ul
+              id={listId}
+              className="grid grid-cols-2 gap-x-4 gap-y-12 border-t border-ink/10 pt-8 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-4"
+            >
+              {visible.map((player) => (
+                <li key={`${roster.id}-${player.number}-${player.name}`}>
+                  <PlayerCard player={player} highlight={highlightFor(player, filterId)} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul id={listId} className="grid gap-x-8 border-b border-ink/10 sm:grid-cols-2">
+              {visible.map((player) => (
+                <li key={`${roster.id}-${player.number}-${player.name}`}>
+                  <PlayerRow player={player} highlight={highlightFor(player, filterId)} />
+                </li>
+              ))}
+            </ul>
+          )
         ) : (
           <p className="border-t border-ink/10 pt-8 type-small text-ink-soft">
             Nobody matches this yet — try another view or the other squad.
