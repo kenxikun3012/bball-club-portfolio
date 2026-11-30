@@ -16,13 +16,13 @@ export default async function Home() {
 
   return (
     <>
-      <Hero club={content.club} />
+      <Hero club={content.club} photos={content.sitePhotos} />
       <Ticker
         stats={content.club.stats}
         founded={content.club.founded}
         homeCourt={content.club.homeCourt}
       />
-      <About club={content.club} />
+      <About club={content.club} photos={content.sitePhotos} />
       <Roster
         rosters={content.rosters}
         staff={content.staff}

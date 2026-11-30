@@ -45,3 +45,41 @@ test("viewers get no upload controls", async ({ page }) => {
   await page.goto("/admin/members");
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
 });
+
+test("an uploaded hero photo is saved and shown on the home page", async ({ page }) => {
+  await loginAs(page, "editor");
+  await page.goto("/admin/site-photos");
+  await expect(page.getByRole("heading", { level: 1, name: "Site photos." })).toBeVisible();
+
+  const uploaded = page.waitForResponse(
+    (response) => response.url().endsWith("/api/admin/uploads") && response.request().method() === "POST",
+  );
+  await page
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({ name: "hero.png", mimeType: "image/png", buffer: PNG });
+  expect((await uploaded).ok()).toBe(true);
+
+  const heroUrl = page.locator('input[type="url"]').first();
+  await expect(heroUrl).toHaveValue(/^https:\/\/ik\.example\.test\/club\/.+\.png$/);
+  const src = await heroUrl.inputValue();
+  await expect(page.getByRole("button", { name: "Remove photo" })).toBeVisible();
+
+  const saved = page.waitForResponse(
+    (response) => response.url().endsWith("/api/admin/content/sitePhotos") && response.request().method() === "PATCH",
+  );
+  await page.getByRole("button", { name: "Save changes" }).click();
+  expect((await saved).ok()).toBe(true);
+
+  await page.goto("/");
+  await expect(page.locator(`#top img[src="${src}"]`)).toBeAttached();
+
+  // Leave the shared test database as it was.
+  await page.goto("/admin/site-photos");
+  await page.getByRole("button", { name: "Remove photo" }).click();
+  const cleared = page.waitForResponse(
+    (response) => response.url().endsWith("/api/admin/content/sitePhotos") && response.request().method() === "PATCH",
+  );
+  await page.getByRole("button", { name: "Save changes" }).click();
+  expect((await cleared).ok()).toBe(true);
+});

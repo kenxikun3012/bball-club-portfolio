@@ -42,6 +42,7 @@ test.describe("admin pages (owner)", () => {
     "/admin/hall-of-fame",
     "/admin/achievements",
     "/admin/activities",
+    "/admin/site-photos",
     "/admin/applications",
     "/admin/users",
     "/admin/audit",

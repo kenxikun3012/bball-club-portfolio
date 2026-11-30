@@ -283,8 +283,17 @@ export function formatEventDate(iso: string): string {
   });
 }
 
+/** Photos for the fixed slots on the home page, managed in the admin "Site photos" page. */
+export interface SitePhotos {
+  heroImage: string | null;
+  heroAlt: string;
+  homeCourtImage: string | null;
+  homeCourtAlt: string;
+}
+
 export interface SiteContent {
   club: Club;
+  sitePhotos: SitePhotos;
   rosters: RosterGroup[];
   staff: StaffMember[];
   hallOfFame: HallOfFame;

@@ -18,6 +18,8 @@ const DOCUMENTS = [
   { id: "hallOfFame", file: "hall-of-fame.json" },
   { id: "achievements", file: "achievements.json" },
   { id: "activities", file: "activities.json" },
+  // Uploaded photos live only in the database, so re-seeding never overwrites them.
+  { id: "sitePhotos", file: "site-photos.json", insertOnly: true },
 ];
 
 const uri = process.env.MONGODB_URI;
@@ -32,18 +34,21 @@ try {
   const db = client.db(process.env.MONGODB_DB ?? "bball_club");
   const content = db.collection("content");
 
-  for (const { id, file } of DOCUMENTS) {
+  for (const { id, file, insertOnly } of DOCUMENTS) {
     const raw = fs.readFileSync(path.join(ROOT, "content", file), "utf8");
     const data = JSON.parse(raw);
-    await content.updateOne(
-      { _id: id },
-      {
-        $set: { data, updatedAt: new Date(), updatedBy: "seed" },
-        $setOnInsert: { revision: 1 },
-      },
-      { upsert: true },
+    const update = insertOnly
+      ? { $setOnInsert: { data, updatedAt: new Date(), updatedBy: "seed", revision: 1 } }
+      : {
+          $set: { data, updatedAt: new Date(), updatedBy: "seed" },
+          $setOnInsert: { revision: 1 },
+        };
+    const result = await content.updateOne({ _id: id }, update, { upsert: true });
+    console.log(
+      insertOnly && result.upsertedCount === 0
+        ? `kept existing content/${id} (insert-only)`
+        : `seeded content/${id} from content/${file}`,
     );
-    console.log(`seeded content/${id} from content/${file}`);
   }
 
   // Indexes for the admin/auth collections (created here so a fresh

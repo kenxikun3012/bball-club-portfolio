@@ -70,7 +70,9 @@ export function HallOfFameCarousel({ inductees }: { inductees: Inductee[] }) {
                   tone="dark"
                   showLabel={false}
                   variant={index % 3}
-                  alt=""
+                  src={inductee.image}
+                  alt={inductee.image ? `Portrait of ${inductee.name}` : ""}
+                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 78vw"
                   className="aspect-[4/5] w-full transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                 />
                 {inductee.retiredJersey ? (

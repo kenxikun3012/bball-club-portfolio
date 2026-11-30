@@ -2,9 +2,9 @@ import { ArrowRight } from "@/components/icons";
 import { Photo } from "@/components/photo";
 import { Reveal } from "@/components/reveal";
 import { Highlighted } from "@/components/highlight";
-import { nextTraining, shortSeason, type Club } from "@/lib/content";
+import { nextTraining, shortSeason, type Club, type SitePhotos } from "@/lib/content";
 
-export function Hero({ club }: { club: Club }) {
+export function Hero({ club, photos }: { club: Club; photos: SitePhotos }) {
   const [lineOne, lineTwo] = club.hero.headline;
   const titles = club.stats[0];
   const next = nextTraining(club.training);
@@ -101,6 +101,9 @@ export function Hero({ club }: { club: Club }) {
                   priority
                   showLabel={false}
                   tone="flame"
+                  src={photos.heroImage}
+                  alt={photos.heroAlt || club.hero.caption}
+                  sizes="(min-width: 1024px) 40vw, 100vw"
                   label={club.hero.caption}
                   className="aspect-[4/5] w-full rounded-sm border border-ink/10 shadow-editorial"
                 />

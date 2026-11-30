@@ -8,8 +8,10 @@ import {
   activitiesFields,
   hallOfFameFields,
   membersFields,
+  sitePhotosFields,
 } from "@/lib/admin-fields";
 import type { EditableContentId } from "@/lib/content-db";
+import { prepareImageForUpload } from "@/lib/image-resize";
 
 type Content = Record<string, unknown>;
 type Path = (string | number)[];
@@ -78,6 +80,7 @@ export function ContentEditor({
   const [notice, setNotice] = useState<string | null>(null);
   const [conflict, setConflict] = useState<number | null>(null);
   const [uploading, setUploading] = useState<string | null>(null);
+  const [uploadStage, setUploadStage] = useState<"preparing" | "uploading">("uploading");
   const [uploadError, setUploadError] = useState<{ id: string; message: string } | null>(null);
 
   useEffect(() => {
@@ -102,8 +105,15 @@ export function ContentEditor({
     setUploading(id);
     setUploadError(null);
     try {
+      setUploadStage("preparing");
+      const prepared = await prepareImageForUpload(file);
+      if (prepared.size > 4 * 1024 * 1024) {
+        setUploadError({ id, message: "This image is still over 4 MB. Try a smaller photo." });
+        return;
+      }
+      setUploadStage("uploading");
       const form = new FormData();
-      form.append("file", file);
+      form.append("file", prepared);
       const response = await fetch("/api/admin/uploads", { method: "POST", body: form });
       const json = (await response.json().catch(() => null)) as {
         url?: string;
@@ -226,10 +236,36 @@ export function ContentEditor({
           {"hint" in field && field.hint ? (
             <p className="mt-2 type-small text-muted">{field.hint}</p>
           ) : null}
+          {field.kind === "image" && typeof value === "string" && /^https:\/\//.test(value) ? (
+            <div className="mt-2 flex items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={value}
+                alt=""
+                loading="lazy"
+                className="h-24 w-24 shrink-0 rounded-sm border border-ink/10 bg-cream-200 object-cover"
+              />
+              {canEdit ? (
+                <button
+                  type="button"
+                  onClick={() => update(path, null)}
+                  className="rounded-sm border border-ink/15 px-4 py-2 type-label text-ink-soft transition-colors hover:border-accent hover:text-accent"
+                >
+                  Remove photo
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           {field.kind === "image" && uploadsEnabled && canEdit ? (
             <div className="mt-2 flex flex-wrap items-center gap-4">
               <label className="cursor-pointer rounded-sm border border-ink/15 px-4 py-2 type-label text-ink-soft transition-colors focus-within:border-accent hover:border-accent hover:text-accent">
-                {uploading === id ? "Uploading…" : "Upload image"}
+                {uploading === id
+                  ? uploadStage === "preparing"
+                    ? "Preparing…"
+                    : "Uploading…"
+                  : typeof value === "string" && value
+                    ? "Replace photo"
+                    : "Upload photo"}
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -243,7 +279,9 @@ export function ContentEditor({
                   }}
                 />
               </label>
-              <span className="type-small text-muted">JPEG, PNG or WebP, up to 4 MB.</span>
+              <span className="type-small text-muted">
+                JPEG, PNG or WebP. Large phone photos are resized automatically.
+              </span>
             </div>
           ) : null}
           {uploadError?.id === id ? (
@@ -253,7 +291,7 @@ export function ContentEditor({
           ) : null}
           {field.kind === "image" ? (
             <p className="mt-2 type-small text-muted">
-              Leave blank to keep the editorial placeholder.
+              Leave blank to keep the designed placeholder. Remember to save changes.
             </p>
           ) : null}
         </div>
@@ -559,4 +597,8 @@ export function AchievementsEditor(props: ContentEditorProps) {
 
 export function ActivitiesEditor(props: ContentEditorProps) {
   return <ContentEditor doc="activities" fields={activitiesFields} {...props} />;
+}
+
+export function SitePhotosEditor(props: ContentEditorProps) {
+  return <ContentEditor doc="sitePhotos" fields={sitePhotosFields} {...props} />;
 }

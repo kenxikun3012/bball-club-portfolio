@@ -57,6 +57,30 @@ function CourtArt({ variant = 0, tone = "light" }: { variant?: number; tone?: To
   );
 }
 
+const IMAGEKIT_WIDTHS = [480, 800, 1200, 1600, 2400];
+
+/**
+ * ImageKit serves resized copies on request (`?tr=w-800`), so phones download a
+ * small file and large screens a sharp one. Other hosts get the original URL.
+ */
+function responsive(src: string): { srcSet?: string; src: string } {
+  try {
+    const url = new URL(src);
+    if (!url.hostname.endsWith("imagekit.io") || url.searchParams.has("tr")) return { src };
+    const at = (width: number) => {
+      const copy = new URL(url);
+      copy.searchParams.set("tr", `w-${width},q-80`);
+      return copy.toString();
+    };
+    return {
+      src: at(1200),
+      srcSet: IMAGEKIT_WIDTHS.map((width) => `${at(width)} ${width}w`).join(", "),
+    };
+  } catch {
+    return { src };
+  }
+}
+
 interface PhotoProps {
   /** Put a real image path here later, e.g. "/photos/team.jpg". */
   src?: string | null;
@@ -72,6 +96,8 @@ interface PhotoProps {
   className?: string;
   variant?: number;
   priority?: boolean;
+  /** How wide the image is drawn, for choosing the right size (e.g. "(min-width: 1024px) 40vw, 100vw"). */
+  sizes?: string;
 }
 
 /**
@@ -88,19 +114,24 @@ export function Photo({
   className,
   variant = 0,
   priority = false,
+  sizes = "100vw",
 }: PhotoProps) {
   const dark = tone === "dark";
   const flame = tone === "flame";
 
   if (src) {
+    const image = responsive(src);
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={src}
+        src={image.src}
+        srcSet={image.srcSet}
+        sizes={image.srcSet ? sizes : undefined}
         alt={alt}
         loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : undefined}
         decoding="async"
-        className={cn("h-full w-full object-cover", className)}
+        className={cn("h-full w-full bg-cream-200 object-cover", className)}
       />
     );
   }
@@ -170,6 +201,7 @@ export function MemberPhoto({
   src,
   showLabel = true,
   tone = "light",
+  sizes,
 }: {
   name: string;
   label?: string;
@@ -178,6 +210,7 @@ export function MemberPhoto({
   src?: string | null;
   showLabel?: boolean;
   tone?: Tone;
+  sizes?: string;
 }) {
   // Nicknames are what teammates actually call each other — and unlike two-letter
   // initials they never collide ("KZ" was two different players).
@@ -191,6 +224,7 @@ export function MemberPhoto({
       tone={tone}
       alt={`Portrait of ${realName}`}
       variant={variant}
+      sizes={sizes}
       className={className}
     />
   );
