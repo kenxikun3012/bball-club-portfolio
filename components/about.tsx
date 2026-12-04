@@ -1,9 +1,22 @@
 import { Photo } from "@/components/photo";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
-import { batchNumber, type Club, type SitePhotos } from "@/lib/content";
+import {
+  batchNumber,
+  type Club,
+  type CommitteeMember,
+  type SitePhotos,
+} from "@/lib/content";
 
-export function About({ club, photos }: { club: Club; photos: SitePhotos }) {
+export function About({
+  club,
+  committee,
+  photos,
+}: {
+  club: Club;
+  committee: CommitteeMember[];
+  photos: SitePhotos;
+}) {
   const { about } = club;
 
   return (
@@ -92,17 +105,17 @@ export function About({ club, photos }: { club: Club; photos: SitePhotos }) {
           </div>
         </div>
 
-        {club.committee.length > 0 ? (
+        {committee.length > 0 ? (
           <Reveal delay={80}>
             <div className="mt-16">
               <div className="flex flex-col gap-2 border-t border-secondary/40 pt-8 sm:flex-row sm:items-end sm:justify-between">
                 <h3 className="type-h3">Club committee</h3>
                 <p className="type-label text-muted">
-                  {club.committee.length} elected roles
+                  {committee.length} elected roles
                 </p>
               </div>
               <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                {club.committee.map((member) => {
+                {committee.map((member) => {
                   const term = member.term ?? member.batch;
                   const batch = batchNumber(term);
                   return (

@@ -6,6 +6,7 @@ import type { FieldDef } from "@/lib/admin-fields";
 import {
   achievementsFields,
   activitiesFields,
+  committeeFields,
   hallOfFameFields,
   membersFields,
   sitePhotosFields,
@@ -597,6 +598,10 @@ export function AchievementsEditor(props: ContentEditorProps) {
 
 export function ActivitiesEditor(props: ContentEditorProps) {
   return <ContentEditor doc="activities" fields={activitiesFields} {...props} />;
+}
+
+export function CommitteeEditor(props: ContentEditorProps) {
+  return <ContentEditor doc="committee" fields={committeeFields} {...props} />;
 }
 
 export function SitePhotosEditor(props: ContentEditorProps) {

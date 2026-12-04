@@ -253,3 +253,28 @@ export const sitePhotosFields: FieldDef[] = [
     hint: "Describe the photo for people using screen readers.",
   },
 ];
+
+/* ------------------------------- committee ----------------------------- */
+
+export const committeeFields: FieldDef[] = [
+  {
+    kind: "array",
+    key: "members",
+    label: "Committee members",
+    itemNoun: "committee member",
+    itemLabel: (member) => `${str(member.role, "New role")} · ${str(member.name, "—")}`,
+    fields: [
+      { kind: "text", key: "role", label: "Role", placeholder: "President" },
+      { kind: "text", key: "name", label: "Name" },
+      {
+        kind: "text",
+        key: "batch",
+        label: "Batch or term",
+        placeholder: "9th Batch",
+        hint: "Write it like “9th Batch” to show a big 9 on the card. Anything else, such as 2025/26, shows as a small label.",
+      },
+      { kind: "textarea", key: "detail", label: "What they do", rows: 3 },
+    ],
+    blank: () => ({ role: "", name: "", batch: "", detail: "" }),
+  },
+];

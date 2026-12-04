@@ -219,12 +219,31 @@ export const sitePhotosSchema = z
   })
   .strict();
 
+/* ------------------------------- committee ----------------------------- */
+
+const committeeMemberSchema = z
+  .object({
+    role: required(60),
+    name: required(80),
+    batch: optional(40),
+    term: optional(40),
+    detail: optional(300),
+  })
+  .strict();
+
+export const committeeSchema = z
+  .object({
+    members: z.array(committeeMemberSchema).max(30),
+  })
+  .strict();
+
 export const contentSchemas: Record<EditableContentId, z.ZodTypeAny> = {
   members: membersSchema,
   hallOfFame: hallOfFameSchema,
   achievements: achievementsSchema,
   activities: activitiesSchema,
   sitePhotos: sitePhotosSchema,
+  committee: committeeSchema,
 };
 
 export interface FieldIssue {

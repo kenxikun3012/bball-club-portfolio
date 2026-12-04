@@ -27,8 +27,8 @@
     { "value": "4", "label": "Coaching staff" }
   ],
   "training": [
+    { "day": "Tuesday", "time": "4:00 – 5:30 PM", "note": "Team practice" },
     { "day": "Wednesday", "time": "4:00 – 5:30 PM", "note": "Team practice" },
-    { "day": "Thursday", "time": "6:30 – 8:30 PM", "note": "Team practice" },
     { "day": "Saturday", "time": "Any Convenient Time", "note": "Training session at Kyaikkasan" }
   ],
   "committee": [

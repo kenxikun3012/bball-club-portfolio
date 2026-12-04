@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 const NAV = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/members", label: "Members" },
+  { href: "/admin/committee", label: "Committee" },
   { href: "/admin/hall-of-fame", label: "Hall of Fame" },
   { href: "/admin/achievements", label: "Achievements" },
   { href: "/admin/activities", label: "Activities" },

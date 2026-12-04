@@ -34,7 +34,7 @@ export default async function AdminOverviewPage() {
         <p className="type-label text-secondary-ink">Control room</p>
         <h1 className="mt-4 type-h2">Overview.</h1>
         <p className="mt-2 max-w-lg type-small text-muted">
-          Edit members, hall of fame, achievements, activities and site photos from the
+          Edit members, the committee, hall of fame, achievements, activities and site photos from the
           menu. Photos upload straight from your device.
         </p>
       </header>
