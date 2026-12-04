@@ -4,6 +4,7 @@ import { getDb } from "@/lib/mongodb";
 import type {
   Achievement,
   Club,
+  CommitteeData,
   GalleryItem,
   HallOfFame,
   RosterGroup,
@@ -32,7 +33,8 @@ export type ContentId =
   | "hallOfFame"
   | "achievements"
   | "activities"
-  | "sitePhotos";
+  | "sitePhotos"
+  | "committee";
 
 /** Documents exposed by the Phase 2 admin editor. */
 export const EDITABLE_CONTENT_IDS = [
@@ -41,6 +43,7 @@ export const EDITABLE_CONTENT_IDS = [
   "achievements",
   "activities",
   "sitePhotos",
+  "committee",
 ] as const;
 
 export type EditableContentId = (typeof EDITABLE_CONTENT_IDS)[number];
@@ -103,9 +106,29 @@ async function loadFallback<T>(file: string): Promise<T> {
       return (await import("@/content/activities.json")).default as T;
     case "sitePhotos":
       return (await import("@/content/site-photos.json")).default as T;
+    case "committee":
+      return (await committeeFromClub()) as T;
     default:
       throw new Error(`Unknown content file: ${file}`);
   }
+}
+
+/**
+ * The committee used to live inside the club document. Until the first save from the
+ * admin creates its own document, read it from the club record in the database (where
+ * any earlier Atlas edits live), then from the seed file.
+ */
+async function committeeFromClub(): Promise<CommitteeData> {
+  if (process.env.NEXT_PHASE !== "phase-production-build") {
+    try {
+      const club = await readDocument<Club>("club");
+      if (club?.data.committee) return { members: club.data.committee };
+    } catch (error) {
+      logWarn("content-db", "database unavailable for the committee — using the seed file.", error);
+    }
+  }
+  const club = (await import("@/content/club.json")).default as unknown as Club;
+  return { members: club.committee ?? [] };
 }
 
 /** Cache tag for one content document; the admin save route expires it. */
@@ -144,7 +167,10 @@ async function getContentData<T>(id: ContentId): Promise<T> {
     return await readCachedDocument<T>(id);
   } catch (error) {
     if (error instanceof ContentMissingError) {
-      logWarn("content-db", `"${id}" missing — using JSON seed fallback. Run npm run db:seed.`);
+      // A missing committee document is normal until the first admin save.
+      if (id !== "committee") {
+        logWarn("content-db", `"${id}" missing — using JSON seed fallback. Run npm run db:seed.`);
+      }
     } else {
       logWarn("content-db", `database unavailable for "${id}" — using JSON seed fallback.`, error);
     }
@@ -176,6 +202,10 @@ export async function getSitePhotos(): Promise<SitePhotos> {
   return getContentData<SitePhotos>("sitePhotos");
 }
 
+export async function getCommittee(): Promise<CommitteeData> {
+  return getContentData<CommitteeData>("committee");
+}
+
 /**
  * Read a document together with its revision for the admin editor.
  * Missing documents fall back to the JSON seed at revision 0 so the first
@@ -194,7 +224,9 @@ export async function getContentSnapshot<T = Record<string, unknown>>(
         updatedBy: document.updatedBy,
       };
     }
-    logWarn("content-db", `"${id}" missing — admin editor is using the JSON seed.`);
+    if (id !== "committee") {
+      logWarn("content-db", `"${id}" missing — admin editor is using the JSON seed.`);
+    }
   } catch (error) {
     logWarn("content-db", `database unavailable for "${id}" — admin editor is using the JSON seed.`, error);
   }
@@ -203,18 +235,21 @@ export async function getContentSnapshot<T = Record<string, unknown>>(
 }
 
 export async function getSiteContent(): Promise<SiteContent> {
-  const [club, members, hallOfFame, achievements, activities, sitePhotos] = await Promise.all([
-    getClub(),
-    getMembers(),
-    getHallOfFame(),
-    getAchievements(),
-    getActivities(),
-    getSitePhotos(),
-  ]);
+  const [club, members, hallOfFame, achievements, activities, sitePhotos, committee] =
+    await Promise.all([
+      getClub(),
+      getMembers(),
+      getHallOfFame(),
+      getAchievements(),
+      getActivities(),
+      getSitePhotos(),
+      getCommittee(),
+    ]);
 
   return {
     club,
     sitePhotos,
+    committee: committee.members ?? [],
     rosters: members.rosters,
     staff: members.staff,
     hallOfFame,

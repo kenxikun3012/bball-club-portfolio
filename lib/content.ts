@@ -291,8 +291,14 @@ export interface SitePhotos {
   homeCourtAlt: string;
 }
 
+/** Committee shown in The club section, managed in the admin "Committee" page. */
+export interface CommitteeData {
+  members: CommitteeMember[];
+}
+
 export interface SiteContent {
   club: Club;
+  committee: CommitteeMember[];
   sitePhotos: SitePhotos;
   rosters: RosterGroup[];
   staff: StaffMember[];

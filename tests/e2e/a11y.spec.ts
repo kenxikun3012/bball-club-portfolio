@@ -39,6 +39,7 @@ test.describe("admin pages (owner)", () => {
   for (const path of [
     "/admin",
     "/admin/members",
+    "/admin/committee",
     "/admin/hall-of-fame",
     "/admin/achievements",
     "/admin/activities",

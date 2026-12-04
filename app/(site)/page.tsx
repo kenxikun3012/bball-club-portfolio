@@ -22,7 +22,7 @@ export default async function Home() {
         founded={content.club.founded}
         homeCourt={content.club.homeCourt}
       />
-      <About club={content.club} photos={content.sitePhotos} />
+      <About club={content.club} committee={content.committee} photos={content.sitePhotos} />
       <Roster
         rosters={content.rosters}
         staff={content.staff}
